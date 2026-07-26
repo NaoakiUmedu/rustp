@@ -21,13 +21,13 @@ pub fn tokenize(program: &str) -> Option<Vec<Token>> {
     let mut tokens: Vec<Token> = Vec::new();
 
     for word in words {
-        tokens.push(judgeToken(word));
+        tokens.push(judge_token(word));
     }
 
     Some(tokens)
 }
 
-fn judgeToken(word: &str) -> Token {
+fn judge_token(word: &str) -> Token {
     match word {
         "(" => Token::LParen,
         ")" => Token::RParen,
@@ -36,9 +36,9 @@ fn judgeToken(word: &str) -> Token {
             if i.is_ok() {
                 Token::Integer(i.unwrap())
             } else {
-                if isKeyWord(word) {
+                if is_keyword(word) {
                     Token::Keyword(word.to_string())
-                } else if isBinaryOp(word) {
+                } else if is_binary_op(word) {
                     Token::BinaryOp(word.to_string())
                 } else {
                     Token::Symbol(word.to_string())
@@ -48,7 +48,7 @@ fn judgeToken(word: &str) -> Token {
     }
 }
 
-fn isKeyWord(word: &str) -> bool {
+fn is_keyword(word: &str) -> bool {
     let keywords = [
         "define", "list", "print", "lambda", "range", "cons", "car", "cdr", "length", "null?",
         "begin", "let", "if", "else", "cond",
@@ -56,12 +56,13 @@ fn isKeyWord(word: &str) -> bool {
     keywords.contains(&word)
 }
 
-fn isBinaryOp(word: &str) -> bool {
-    let binaryOps = ["+", "-", "*", "/", "%", "<", ">", "=", "|", "&"];
-    binaryOps.contains(&word)
+fn is_binary_op(word: &str) -> bool {
+    let binary_ops = ["+", "-", "*", "/", "%", "<", ">", "=", "|", "&"];
+    binary_ops.contains(&word)
 }
 
-mod Test {
+#[cfg(test)]
+mod test {
     use super::*;
 
     #[test]
