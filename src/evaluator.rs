@@ -8,7 +8,7 @@ use std::rc::Rc;
 fn eval_obj(obj: &Object, env: &mut Rc<RefCell<Env>>) -> Result<Object, String> {
     match obj {
         Object::Void => Ok(Object::Void),
-        Object::Lambda(_params, _body, _env) => Ok(Object::Void),
+        Object::Lambda(_params, _body) => Ok(Object::Void),
         Object::Bool(_) => Ok(obj.clone()),
         Object::Integer(n) => Ok(Object::Integer(*n)),
         Object::Symbol(s) => eval_symbol(s, env),
@@ -37,6 +37,9 @@ fn eval_list(list: &Rc<Vec<Object>>, env: &mut Rc<RefCell<Env>>) -> Result<Objec
             "if" => eval_if(&list, env),
             "define" => eval_define(&list, env),
             "lambda" => eval_function_definition(&list, env),
+            _ => Err(format!("Not Supported! {}", s)),
+        },
+        Object::Symbol(s) => match s.as_str() {
             _ => eval_function_call(&s, &list, env),
         },
         _ => {
@@ -131,7 +134,7 @@ fn eval_function_definition(
         _ => return Err(format!("Invalid lambda")),
     };
 
-    Ok(Object::Lambda(params, body, env.clone()))
+    Ok(Object::Lambda(params, body))
 }
 
 fn eval_function_call(
@@ -145,8 +148,8 @@ fn eval_function_call(
     }
     let func = lambda.unwrap();
     match func {
-        Object::Lambda(params, body, lambda_env) => {
-            let mut new_env = Rc::new(RefCell::new(Env::extend(lambda_env.clone())));
+        Object::Lambda(params, body) => {
+            let mut new_env = Rc::new(RefCell::new(Env::extend(env.clone())));
             for (i, param) in params.iter().enumerate() {
                 let val = eval_obj(&list[i + 1], env)?;
                 new_env.borrow_mut().set(param, val);
@@ -184,6 +187,21 @@ mod tests {
         assert_eq!(
             result,
             Object::List(Rc::new(vec![Object::Integer((314 * 10 * 10) as i64)]))
+        );
+    }
+
+    #[test]
+    fn test_sqr_function() {
+        let mut env = Rc::new(RefCell::new(Env::new()));
+        let program = "(
+                (define sqr (lambda (r) (* r r)))
+                (sqr 10)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        println!("@@@ {:?}", result);
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((10 * 10) as i64)]))
         );
     }
 }
