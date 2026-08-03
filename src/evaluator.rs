@@ -204,4 +204,28 @@ mod tests {
             Object::List(Rc::new(vec![Object::Integer((10 * 10) as i64)]))
         );
     }
+
+    #[test]
+    fn test_if() {
+        let mut env = Rc::new(RefCell::new(Env::new()));
+        let program = "(
+                (if (= 1 1) 2 3)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        println!("@@@ {:?}", result);
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((2) as i64)]))
+        );
+
+        let program = "(
+                (if (= 1 2) 1 2)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        println!("@@@ {:?}", result);
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((1) as i64)]))
+        );
+    }
 }
