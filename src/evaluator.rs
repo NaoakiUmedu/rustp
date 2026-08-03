@@ -198,7 +198,6 @@ mod tests {
                 (sqr 10)
             )";
         let result = eval(program, &mut env).unwrap();
-        println!("@@@ {:?}", result);
         assert_eq!(
             result,
             Object::List(Rc::new(vec![Object::Integer((10 * 10) as i64)]))
@@ -212,20 +211,127 @@ mod tests {
                 (if (= 1 1) 2 3)
             )";
         let result = eval(program, &mut env).unwrap();
-        println!("@@@ {:?}", result);
         assert_eq!(
             result,
             Object::List(Rc::new(vec![Object::Integer((2) as i64)]))
         );
 
         let program = "(
-                (if (= 1 2) 1 2)
+                (if (= 1 2) 2 1)
             )";
         let result = eval(program, &mut env).unwrap();
-        println!("@@@ {:?}", result);
         assert_eq!(
             result,
             Object::List(Rc::new(vec![Object::Integer((1) as i64)]))
+        );
+
+        let program = "(
+                (if (> 1 2) 1 2)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((2) as i64)]))
+        );
+
+        let program = "(
+                (if (> 2 1) 2 1)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((2) as i64)]))
+        );
+
+        let program = "(
+                (if (< 1 2) 1 2)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((1) as i64)]))
+        );
+
+        let program = "(
+                (if (< 2 1) 2 1)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((1) as i64)]))
+        );
+
+        let program = "(
+                (if (!= 1 2) 1 2)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((1) as i64)]))
+        );
+
+        let program = "(
+                (if (!= 1 1) 1 2)
+            )";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((2) as i64)]))
+        );
+    }
+
+    #[test]
+    fn test_fibonaci() {
+        let mut env = Rc::new(RefCell::new(Env::new()));
+        let program = "
+            (
+                (define fib (lambda (n) (if (< n 2) 1 (+ (fib (- n 1)) (fib (- n 2))))))
+                (fib 10)
+            )
+            ";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((89) as i64)]))
+        );
+    }
+
+    #[test]
+    fn test_factorial() {
+        let mut env = Rc::new(RefCell::new(Env::new()));
+        let program = "
+            (
+                (define fact
+                    (lambda (n)
+                        (if (< n 1)
+                            1
+                            (* n (fact (- n 1))))))
+                (fact 5)
+            )
+            ";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((120) as i64)]))
+        );
+    }
+
+    #[test]
+    fn test_circle_area_function() {
+        let mut env = Rc::new(RefCell::new(Env::new()));
+        let program = "
+            (
+                (define pi 314)
+                (define r 10)
+                (define sqr (lambda (r) (* r r)))
+                (define area (lambda (r) (* pi (sqr r))))
+                (area r)
+            )
+            ";
+        let result = eval(program, &mut env).unwrap();
+        assert_eq!(
+            result,
+            Object::List(Rc::new(vec![Object::Integer((314 * 10 * 10) as i64)]))
         );
     }
 }

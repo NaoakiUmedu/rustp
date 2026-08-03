@@ -57,7 +57,7 @@ fn is_keyword(word: &str) -> bool {
 }
 
 fn is_binary_op(word: &str) -> bool {
-    let binary_ops = ["+", "-", "*", "/", "%", "<", ">", "=", "|", "&"];
+    let binary_ops = ["+", "-", "*", "/", "%", "<", ">", "=", "!=", "|", "&"];
     binary_ops.contains(&word)
 }
 
