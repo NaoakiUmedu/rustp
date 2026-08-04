@@ -2,7 +2,6 @@ use crate::env::Env;
 use crate::object::Object;
 use crate::parser::parse;
 use std::cell::RefCell;
-use std::fmt::format;
 use std::rc::Rc;
 
 fn eval_obj(obj: &Object, env: &mut Rc<RefCell<Env>>) -> Result<Object, String> {
@@ -113,7 +112,7 @@ fn eval_if(list: &Rc<Vec<Object>>, env: &mut Rc<RefCell<Env>>) -> Result<Object,
 
 fn eval_function_definition(
     list: &Vec<Object>,
-    env: &mut Rc<RefCell<Env>>,
+    _env: &mut Rc<RefCell<Env>>,
 ) -> Result<Object, String> {
     let params = match &list[1] {
         Object::List(param_list) => {
